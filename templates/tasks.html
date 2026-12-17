@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Tasks | Brightside Goals{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+  <div>
+    <p class="small text-uppercase fw-bold accent mb-1">One step at a time</p>
+    <h1 class="h2 mb-0">My tasks</h1>
+  </div>
+  <span class="text-secondary small">Easy 10 pts · Medium 25 pts · Hard 50 pts</span>
+</div>
+
+<section class="card content-card shadow-sm mb-4">
+  <div class="card-body p-4">
+    <h2 class="h5 mb-3">Add a task</h2>
+    <form action="{{ url_for('add_task') }}" method="post" class="row g-2">
+      <div class="col-md-7">
+        <label class="visually-hidden" for="new-title">Task title</label>
+        <input class="form-control" id="new-title" name="title" maxlength="120" placeholder="What would you like to get done?" required>
+      </div>
+      <div class="col-md-3">
+        <label class="visually-hidden" for="new-difficulty">Difficulty</label>
+        <select class="form-select" id="new-difficulty" name="difficulty" required>
+          <option value="Easy">Easy · 10 pts</option>
+          <option value="Medium">Medium · 25 pts</option>
+          <option value="Hard">Hard · 50 pts</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-grid"><button class="btn btn-accent" type="submit">Add task</button></div>
+    </form>
+  </div>
+</section>
+
+<section class="card content-card shadow-sm mb-4">
+  <div class="card-body p-4">
+    <h2 class="h4">To do <span class="badge text-bg-light fs-6">{{ active_tasks|length }}</span></h2>
+    {% for task in active_tasks %}
+      <div class="task-row d-flex flex-wrap align-items-center gap-2">
+        <form action="{{ url_for('toggle_task', task_id=task.id) }}" method="post" class="task-check-form">
+          <button type="submit" class="btn btn-outline-success btn-sm" aria-label="Complete {{ task.title }}">○ Done</button>
+        </form>
+        <div class="flex-grow-1 min-w-0">
+          <div class="fw-semibold">{{ task.title }}</div>
+          <div class="small text-secondary">{{ task.difficulty }} · {{ task.points }} pts</div>
+        </div>
+        <details>
+          <summary class="btn btn-sm btn-outline-secondary">Edit</summary>
+          <form action="{{ url_for('edit_task', task_id=task.id) }}" method="post" class="d-flex flex-wrap gap-2 mt-2">
+            <input class="form-control form-control-sm" name="title" value="{{ task.title }}" maxlength="120" aria-label="Task title" required>
+            <select class="form-select form-select-sm" name="difficulty" aria-label="Difficulty">
+              {% for level, points in [('Easy', 10), ('Medium', 25), ('Hard', 50)] %}
+                <option value="{{ level }}" {% if task.difficulty == level %}selected{% endif %}>{{ level }} · {{ points }} pts</option>
+              {% endfor %}
+            </select>
+            <button class="btn btn-sm btn-accent" type="submit">Save</button>
+          </form>
+        </details>
+        <form action="{{ url_for('delete_task', task_id=task.id) }}" method="post" onsubmit="return confirm('Delete this task?')">
+          <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+        </form>
+      </div>
+    {% else %}
+      <p class="text-secondary my-3">All caught up! Add a new task whenever you’re ready.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card content-card shadow-sm">
+  <div class="card-body p-4">
+    <h2 class="h4">Completed <span class="badge text-bg-light fs-6">{{ completed_tasks|length }}</span></h2>
+    {% for task in completed_tasks %}
+      <div class="task-row d-flex flex-wrap align-items-center gap-2">
+        <form action="{{ url_for('toggle_task', task_id=task.id) }}" method="post">
+          <button type="submit" class="btn btn-success btn-sm" aria-label="Undo {{ task.title }}">✓ Done</button>
+        </form>
+        <div class="flex-grow-1">
+          <div class="fw-semibold text-decoration-line-through">{{ task.title }}</div>
+          <div class="small text-secondary">{{ task.difficulty }} · {{ task.points }} pts</div>
+        </div>
+        <details>
+          <summary class="btn btn-sm btn-outline-secondary">Edit</summary>
+          <form action="{{ url_for('edit_task', task_id=task.id) }}" method="post" class="d-flex flex-wrap gap-2 mt-2">
+            <input class="form-control form-control-sm" name="title" value="{{ task.title }}" maxlength="120" aria-label="Task title" required>
+            <select class="form-select form-select-sm" name="difficulty" aria-label="Difficulty">
+              {% for level, points in [('Easy', 10), ('Medium', 25), ('Hard', 50)] %}
+                <option value="{{ level }}" {% if task.difficulty == level %}selected{% endif %}>{{ level }} · {{ points }} pts</option>
+              {% endfor %}
+            </select>
+            <button class="btn btn-sm btn-accent" type="submit">Save</button>
+          </form>
+        </details>
+        <form action="{{ url_for('delete_task', task_id=task.id) }}" method="post" onsubmit="return confirm('Delete this task?')">
+          <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+        </form>
+      </div>
+    {% else %}
+      <p class="text-secondary my-3">Finished tasks will show up here.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.querySelectorAll(".task-check-form").forEach((form) => {
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      form.closest(".task-row").classList.add("complete-pop");
+      window.setTimeout(() => form.submit(), 400);
+    });
+  });
+</script>
+{% endblock %}

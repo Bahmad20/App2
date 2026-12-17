@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Reward Shop | Brightside Goals{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <p class="small text-uppercase fw-bold accent mb-1">You earned a little treat</p>
+  <h1 class="h2">Reward shop</h1>
+  <p class="text-secondary mb-0">Choose a reward or make one that feels right for you.</p>
+</div>
+
+<section class="card content-card shadow-sm mb-4">
+  <div class="card-body p-4">
+    <h2 class="h5 mb-3">Create a custom reward</h2>
+    <form action="{{ url_for('reward_shop') }}" method="post" class="row g-2">
+      <div class="col-md-5">
+        <label class="visually-hidden" for="reward-name">Reward name</label>
+        <input class="form-control" id="reward-name" name="name" maxlength="80" placeholder="Reward name" required>
+      </div>
+      <div class="col-4 col-md-2">
+        <label class="visually-hidden" for="reward-emoji">Emoji</label>
+        <input class="form-control" id="reward-emoji" name="emoji" maxlength="8" placeholder="🎁" aria-label="Reward emoji" required>
+      </div>
+      <div class="col-8 col-md-3">
+        <label class="visually-hidden" for="reward-cost">Point cost</label>
+        <input class="form-control" id="reward-cost" name="cost" type="number" min="1" step="1" placeholder="Point cost" required>
+      </div>
+      <div class="col-md-2 d-grid"><button class="btn btn-accent" type="submit">Add reward</button></div>
+    </form>
+  </div>
+</section>
+
+<section class="row g-3">
+  {% for reward in rewards %}
+    <div class="col-sm-6 col-lg-4">
+      <article class="card content-card shadow-sm h-100">
+        <div class="card-body p-4 d-flex flex-column align-items-start">
+          <div class="display-4 mb-3" aria-hidden="true">{{ reward.emoji }}</div>
+          <h2 class="h5">{{ reward.name }}</h2>
+          <p class="accent fw-bold mb-4">{{ reward.cost }} pts</p>
+          <form action="{{ url_for('redeem_reward', reward_id=reward.id) }}" method="post" class="mt-auto w-100">
+            <button class="btn btn-accent w-100" type="submit" {% if point_balance < reward.cost %}disabled{% endif %}>Redeem</button>
+          </form>
+        </div>
+      </article>
+    </div>
+  {% else %}
+    <div class="col-12"><p class="text-secondary">No rewards yet. Add a custom one above.</p></div>
+  {% endfor %}
+</section>
+{% endblock %}

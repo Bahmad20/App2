@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Redemption History | Brightside Goals{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <p class="small text-uppercase fw-bold accent mb-1">Your earned moments</p>
+  <h1 class="h2">Redemption history</h1>
+  <p class="text-secondary mb-0">Rewards you’ve redeemed are collected here.</p>
+</div>
+<section class="card content-card shadow-sm">
+  <div class="card-body p-4">
+    {% for item in redemption_history %}
+      <div class="task-row d-flex align-items-center gap-3">
+        <span class="fs-2">{{ item.emoji }}</span>
+        <div class="flex-grow-1">
+          <div class="fw-semibold">{{ item.name }}</div>
+          <div class="small text-secondary">{{ item.redeemed_at }}</div>
+        </div>
+        <span class="accent fw-semibold">−{{ item.cost }} pts</span>
+      </div>
+    {% else %}
+      <div class="text-center py-5">
+        <div class="display-4 mb-3" aria-hidden="true">🎁</div>
+        <h2 class="h5">Nothing redeemed just yet</h2>
+        <p class="text-secondary">Complete a task, earn points, and pick a reward.</p>
+        <a class="btn btn-accent" href="{{ url_for('reward_shop') }}">Browse rewards</a>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

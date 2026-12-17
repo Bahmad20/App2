@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Home | Brightside Goals{% endblock %}
+{% block content %}
+<section class="card hero-card shadow-sm mb-4">
+  <div class="card-body p-4 p-md-5">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <p class="text-uppercase small fw-bold accent mb-2">Your little wins add up</p>
+        <h1 class="display-6 fw-bold">Make today a good day.</h1>
+        <p class="text-secondary mb-4">Turn everyday tasks into points, then trade your progress for something you love.</p>
+        <a class="btn btn-accent" href="{{ url_for('task_list') }}">See my tasks</a>
+        <a class="btn btn-outline-dark ms-2" href="{{ url_for('reward_shop') }}">Visit reward shop</a>
+      </div>
+      <div class="col-lg-4 text-center display-1" aria-hidden="true">🌈</div>
+    </div>
+  </div>
+</section>
+
+<div class="row g-4">
+  <section class="col-lg-7">
+    <div class="card content-card shadow-sm h-100">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="h4 mb-0">Your tasks</h2>
+          <a href="{{ url_for('task_list') }}" class="small">Manage tasks</a>
+        </div>
+        {% if active_tasks %}
+          {% for task in active_tasks[:4] %}
+            <div class="task-row d-flex justify-content-between align-items-center">
+              <span>{{ task.title }}</span>
+              <span class="badge rounded-pill text-bg-light">{{ task.difficulty }} · {{ task.points }} pts</span>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-secondary my-4">No tasks yet. Add one small thing to get started.</p>
+        {% endif %}
+        {% if completed_tasks %}
+          <p class="small text-secondary mt-3 mb-0">{{ completed_tasks|length }} task{{ '' if completed_tasks|length == 1 else 's' }} completed. Nice work!</p>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+  <section class="col-lg-5">
+    <div class="card content-card shadow-sm h-100">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h4 mb-0">Reward ideas</h2>
+          <a href="{{ url_for('reward_shop') }}" class="small">See all</a>
+        </div>
+        {% for reward in rewards %}
+          <div class="task-row d-flex align-items-center gap-3">
+            <span class="fs-3">{{ reward.emoji }}</span>
+            <div class="flex-grow-1">{{ reward.name }}</div>
+            <span class="small fw-semibold accent">{{ reward.cost }} pts</span>
+          </div>
+        {% else %}
+          <p class="text-secondary">Visit the reward shop to choose a treat for yourself.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

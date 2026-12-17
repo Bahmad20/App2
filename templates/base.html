@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Brightside Goals{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root { --accent: #ed4e85; --ink: #29263d; --soft: #fff5f8; }
+    body { background: #fbfaff; color: var(--ink); min-height: 100vh; }
+    .navbar, footer { background: white; }
+    .brand-mark { color: var(--accent); font-weight: 800; letter-spacing: -.04em; }
+    .accent { color: var(--accent); }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: white; }
+    .btn-accent:hover { background: #d83a70; border-color: #d83a70; color: white; }
+    .hero-card { background: linear-gradient(135deg, #fff0f5, #fff8e9); border: 0; }
+    .stat-card, .content-card { border: 1px solid #eeeaf2; border-radius: 1rem; }
+    .progress { height: .7rem; background: #f3e7ed; }
+    .progress-bar { background: var(--accent); }
+    .task-row { border-bottom: 1px solid #eeeaf2; padding: 1rem 0; }
+    .task-row:last-child { border-bottom: 0; }
+    .complete-pop { animation: celebrate .45s ease-out; }
+    @keyframes celebrate {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.04) rotate(-1deg); background: #fff0b8; }
+      100% { transform: scale(1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg border-bottom">
+    <div class="container">
+      <a class="navbar-brand brand-mark" href="{{ url_for('index') }}">✦ Brightside</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <div class="navbar-nav ms-auto">
+          <a class="nav-link" href="{{ url_for('index') }}">Home</a>
+          <a class="nav-link" href="{{ url_for('task_list') }}">Tasks</a>
+          <a class="nav-link" href="{{ url_for('reward_shop') }}">Reward shop</a>
+          <a class="nav-link" href="{{ url_for('history') }}">History</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <header class="container pt-4">
+    <div class="row g-3">
+      <div class="col-md-5">
+        <div class="card stat-card h-100 shadow-sm">
+          <div class="card-body">
+            <div class="text-secondary small">POINT BALANCE</div>
+            <div class="display-6 fw-bold accent">{{ point_balance }} <span class="fs-6">pts</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-7">
+        <div class="card stat-card h-100 shadow-sm">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-semibold">Daily progress</span>
+              <span class="small text-secondary">{{ daily_points }} / {{ daily_goal }} pts</span>
+            </div>
+            <div class="progress" role="progressbar" aria-label="Daily points progress" aria-valuenow="{{ daily_progress }}" aria-valuemin="0" aria-valuemax="100">
+              <div class="progress-bar" style="width: {{ daily_progress }}%"></div>
+            </div>
+            <div class="small text-secondary mt-2">Earn points from completed tasks toward today’s {{ daily_goal }}-point goal.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container py-4">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="border-top py-4 mt-4">
+    <div class="container text-center small text-secondary">Small steps count. Keep showing up for yourself. ✨</div>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
